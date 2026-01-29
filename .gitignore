@@ -1,0 +1,21 @@
+# Python y Entornos Virtuales
+__pycache__/
+*.pyc
+.venv/
+.env
+.idea/
+.python-version
+*.lock
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Binarios locales (pesados) que no deben ir a GitHub
+poppler-25.12.0/
+
+## Carpetas de datos (mantener la carpeta pero no el contenido)
+#input-facturas/*
+#!input-facturas/.gitkeep
+#output-facturas/*
+#!output-facturas/.gitkeep
