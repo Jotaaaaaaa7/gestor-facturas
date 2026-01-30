@@ -31,8 +31,8 @@ class GestorFacturas:
     """Clase principal para gestionar el procesamiento de facturas PDF escaneadas."""
 
     def __init__(self,
-                 carpeta_entrada: str = "input-facturas",
-                 carpeta_salida: str = "output-facturas",
+                 carpeta_entrada: str = "data/input-facturas",
+                 carpeta_salida: str = "data/output-facturas",
                  idiomas: list = None,
                  usar_gpu: bool = False):
         """
@@ -49,8 +49,10 @@ class GestorFacturas:
         self.idiomas = idiomas or ['es', 'en']
         self.usar_gpu = usar_gpu
 
-        # Ruta a Poppler dentro del proyecto
-        self.poppler_path = Path(__file__).parent / "poppler-25.12.0" / "Library" / "bin"
+        ruta_local = Path(__file__).parent / "poppler-25.12.0" / "Library" / "bin"
+
+        # Usar None permite que pdf2image busque en el PATH de Linux (instalado por apt-get)
+        self.poppler_path = str(ruta_local) if ruta_local.exists() else None
 
         # Crear carpeta de salida si no existe
         self.carpeta_salida.mkdir(parents=True, exist_ok=True)
@@ -161,7 +163,7 @@ class GestorFacturas:
         print("-" * 60)
 
         # Convertir PDF a imágenes
-        paginas = convert_from_path(ruta_pdf, poppler_path=str(self.poppler_path))
+        paginas = convert_from_path(ruta_pdf, poppler_path=self.poppler_path)
 
         facturas_procesadas = []
 
@@ -301,8 +303,8 @@ class GestorFacturas:
 if __name__ == "__main__":
     # Crear instancia del gestor
     gestor = GestorFacturas(
-        carpeta_entrada="input-facturas",
-        carpeta_salida="output-facturas",
+        carpeta_entrada="data/input-facturas",
+        carpeta_salida="data/output-facturas",
         idiomas=['es', 'en'],
         usar_gpu=False  # Cambiar a True si tienes GPU NVIDIA con CUDA
     )

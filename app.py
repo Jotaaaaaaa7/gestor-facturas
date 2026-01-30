@@ -13,9 +13,13 @@ st.set_page_config(
 )
 
 # Rutas
-CARPETA_FACTURAS = Path("output-facturas")
-ARCHIVO_INDICE = CARPETA_FACTURAS / "indice_facturas.json"
-POPPLER_PATH = Path(__file__).parent / "poppler-25.12.0" / "Library" / "bin"
+CARPETA_FACTURAS = Path("data/output-facturas")
+# ARCHIVO_INDICE = CARPETA_FACTURAS / "indice_facturas.json"
+ARCHIVO_INDICE = CARPETA_FACTURAS / "indice_pruebas.json"
+
+ruta_local_poppler = Path(__file__).parent / "poppler-25.12.0" / "Library" / "bin"
+
+POPPLER_PATH = str(ruta_local_poppler) if ruta_local_poppler.exists() else None
 
 
 @st.cache_data(ttl=60)  # Cachea por 60 segundos para detectar nuevas facturas
@@ -141,7 +145,7 @@ def convertir_pdf_a_imagen(ruta_pdf_str: str) -> bytes:
     """Convierte un PDF a imagen y retorna los bytes. Cachea el resultado."""
     ruta_pdf = Path(ruta_pdf_str)
     if ruta_pdf.exists():
-        paginas = convert_from_path(ruta_pdf, poppler_path=str(POPPLER_PATH), dpi=150)
+        paginas = convert_from_path(ruta_pdf, poppler_path=POPPLER_PATH, dpi=150)
         if paginas:
             # Convertir a bytes para cachear
             from io import BytesIO
@@ -394,7 +398,7 @@ def main():
             if ruta_pdf.exists():
                 with open(ruta_pdf, "rb") as f:
                     st.download_button(
-                        label="⬇️",
+                        label="Descargar ⬇️",
                         data=f.read(),
                         file_name=factura['archivo'],
                         mime="application/pdf",
@@ -414,6 +418,20 @@ def main():
                 st.write(f"👤 **Cliente:** {factura['cliente']}")
                 st.write(f"📅 **Fecha:** {factura['fecha']}")
                 st.write(f"📄 **Archivo:** {factura['archivo']}")
+
+                # Botón de descarga en la columna de detalles
+                st.markdown("")  # Espaciado
+                ruta_pdf = CARPETA_FACTURAS / factura['archivo']
+                if ruta_pdf.exists():
+                    with open(ruta_pdf, "rb") as f:
+                        st.download_button(
+                            label="📥 Descargar PDF",
+                            data=f.read(),
+                            file_name=factura['archivo'],
+                            mime="application/pdf",
+                            key=f"download_expanded_{indice_global}",
+                            use_container_width=True
+                        )
 
             with col2:
                 st.markdown("**Vista previa:**")

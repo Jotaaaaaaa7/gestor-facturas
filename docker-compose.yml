@@ -1,0 +1,18 @@
+services:
+  ui:
+    build: .
+    container_name: gestor-facturas-ui
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+
+  ocr:
+    build: .
+    container_name: gestor-facturas-ocr
+    volumes:
+      - ./data:/app/data
+    profiles: ["manual"]
+    entrypoint: ["python", "main.py"]
+    restart: "no"
