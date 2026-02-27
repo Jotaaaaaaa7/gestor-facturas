@@ -1,27 +1,27 @@
 {
-  "fecha_procesamiento": "2026-01-30T18:29:55.607909",
+  "fecha_procesamiento": "2026-02-27T19:31:27.535810",
   "total_facturas": 3,
   "facturas": [
     {
-      "numero_albaran": "0100012089",
-      "fecha": "29-08-2025",
-      "cliente": "12122",
+      "numero_albaran": "0100003038",
+      "fecha": "27-02-2026",
+      "cliente": "12585",
       "pagina_origen": 1,
-      "archivo": "0100012089_12122_29-08-2025.pdf"
+      "archivo": "0100003038_12585_27-02-2026.pdf"
     },
     {
-      "numero_albaran": "0100011391",
-      "fecha": "11-08-2025",
-      "cliente": "01113",
+      "numero_albaran": "0100003021",
+      "fecha": "27-02-2026",
+      "cliente": "12449",
       "pagina_origen": 2,
-      "archivo": "0100011391_01113_11-08-2025.pdf"
+      "archivo": "0100003021_12449_27-02-2026.pdf"
     },
     {
-      "numero_albaran": "0100013170",
-      "fecha": "19-09-2025",
-      "cliente": "10739",
+      "numero_albaran": "0100003017",
+      "fecha": "27-02-2026",
+      "cliente": "12388",
       "pagina_origen": 3,
-      "archivo": "0100013170_10739_19-09-2025.pdf"
+      "archivo": "0100003017_12388_27-02-2026.pdf"
     }
   ]
 }

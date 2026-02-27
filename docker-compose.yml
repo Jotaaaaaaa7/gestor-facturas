@@ -6,13 +6,7 @@ services:
       - "8501:8501"
     volumes:
       - ./data:/app/data
+      - C:/Users/ada/Desktop/ALBARANES:/app/input-albaranes
+    environment:
+      - CARPETA_ENTRADA=/app/input-albaranes
     restart: unless-stopped
-
-  ocr:
-    build: .
-    container_name: gestor-facturas-ocr
-    volumes:
-      - ./data:/app/data
-    profiles: ["manual"]
-    entrypoint: ["python", "main.py"]
-    restart: "no"

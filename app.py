@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from pdf2image import convert_from_path
 from datetime import datetime
-from io import BytesIO
+import subprocess
 
 # Configuración de la página
 st.set_page_config(
@@ -14,8 +14,8 @@ st.set_page_config(
 
 # Rutas
 CARPETA_FACTURAS = Path("data/output-facturas")
-# ARCHIVO_INDICE = CARPETA_FACTURAS / "indice_facturas.json"
-ARCHIVO_INDICE = CARPETA_FACTURAS / "indice_pruebas.json"
+ARCHIVO_INDICE = CARPETA_FACTURAS / "indice_facturas.json"
+# ARCHIVO_INDICE = CARPETA_FACTURAS / "indice_pruebas.json"
 
 ruta_local_poppler = Path(__file__).parent / "poppler-25.12.0" / "Library" / "bin"
 
@@ -162,9 +162,9 @@ def main():
     indice = cargar_indice()
     facturas = indice.get("facturas", [])
 
-    if not facturas:
-        st.warning("No hay facturas procesadas. Ejecuta primero `main.py` para procesar el PDF.")
-        return
+    # if not facturas:
+    #     st.warning("No hay facturas procesadas. Ejecuta primero `main.py` para procesar el PDF.")
+    #     return
 
     # Convertir a JSON string para usar en funciones cacheadas
     facturas_json = json.dumps(facturas)
@@ -174,7 +174,37 @@ def main():
     albaranes, clientes = obtener_valores_unicos(facturas_json)
     meses_disponibles = obtener_meses_disponibles(facturas_json)
 
-    # Filtros
+    # ==========================================
+    # BOTÓN PARA PROCESAR NUEVOS PDFs
+    # ==========================================
+    st.sidebar.markdown("### ⚙️ Administración")
+    if st.sidebar.button("🚀 Procesar Nuevos PDFs", type="primary", width="stretch"):
+        with st.spinner("Procesando PDFs con Inteligencia Artificial..."):
+            try:
+                proceso = subprocess.run(
+                    ["python", "main.py"],
+                    capture_output=True,
+                    text=True,
+                    check=True
+                )
+
+                # AÑADIMOS ESTO: Un desplegable para ver exactamente qué hizo el script
+                st.sidebar.success("✅ ¡Proceso finalizado!")
+                with st.sidebar.expander("Ver log de ejecución (Click para abrir)", expanded=True):
+                    st.text(proceso.stdout)  # Muestra los prints de main.py
+
+                st.cache_data.clear()
+                # st.rerun() # LO COMENTAMOS TEMPORALMENTE para que te dé tiempo a leer el log
+
+            except subprocess.CalledProcessError as e:
+                st.sidebar.error("❌ Hubo un error procesando los PDFs.")
+                with st.sidebar.expander("Ver detalles del error", expanded=True):
+                    st.text(e.stderr or e.stdout)
+
+    st.sidebar.markdown("---")
+    # ==========================================
+
+    # Filtros (AQUÍ SIGUE TU CÓDIGO NORMAL)
     filtro_albaran = st.sidebar.selectbox(
         "Número de Albarán",
         options=[""] + albaranes,
@@ -349,7 +379,7 @@ def main():
 
         # Botón Anterior
         with cols[0]:
-            if st.button("⬅️⬅️", disabled=(st.session_state.pagina_actual == 1), use_container_width=True):
+            if st.button("⬅️⬅️", disabled=(st.session_state.pagina_actual == 1), width="stretch"):
                 st.session_state.pagina_actual -= 1
                 st.rerun()
 
@@ -363,14 +393,14 @@ def main():
                     key=f"pagina_{num_pagina}_top",
                     type=tipo_boton,
                     disabled=es_actual,
-                    use_container_width=True
+                    width="stretch"
                 ):
                     st.session_state.pagina_actual = num_pagina
                     st.rerun()
 
         # Botón Siguiente
         with cols[-1]:
-            if st.button("➡️➡️", disabled=(st.session_state.pagina_actual == total_paginas), use_container_width=True):
+            if st.button("➡️➡️", disabled=(st.session_state.pagina_actual == total_paginas), width="stretch"):
                 st.session_state.pagina_actual += 1
                 st.rerun()
         # st.markdown("---")
@@ -386,7 +416,7 @@ def main():
         with col_titulo:
             # Usar botón como título expandible
             titulo = f"🧾 Albarán: {factura['numero_albaran']} --- Cliente: {factura['cliente']} --- Fecha: {factura['fecha']}"
-            if st.button(titulo, key=f"titulo_{indice_global}", use_container_width=True, type="secondary"):
+            if st.button(titulo, key=f"titulo_{indice_global}", width="stretch", type="secondary"):
                 # Toggle del estado de expansión
                 if f"expandido_{indice_global}" not in st.session_state:
                     st.session_state[f"expandido_{indice_global}"] = True
@@ -403,7 +433,7 @@ def main():
                         file_name=factura['archivo'],
                         mime="application/pdf",
                         key=f"download_{indice_global}",
-                        use_container_width=True
+                        width="stretch"
                     )
 
         # Si solo hay 1 factura, expandirla automáticamente
@@ -430,7 +460,7 @@ def main():
                             file_name=factura['archivo'],
                             mime="application/pdf",
                             key=f"download_expanded_{indice_global}",
-                            use_container_width=True
+                            width="stretch"
                         )
 
             with col2:
@@ -440,7 +470,7 @@ def main():
                 # Usar caché para la conversión de PDF
                 imagen_bytes = convertir_pdf_a_imagen(str(ruta_pdf))
                 if imagen_bytes:
-                    st.image(imagen_bytes, use_container_width=True)
+                    st.image(imagen_bytes, width="stretch")
                 else:
                     st.error(f"No se pudo cargar: {factura['archivo']}")
 
@@ -456,7 +486,7 @@ def main():
 
         # Botón Anterior
         with cols_bottom[0]:
-            if st.button("⬅️⬅️", disabled=(st.session_state.pagina_actual == 1), key="prev_bottom", use_container_width=True):
+            if st.button("⬅️⬅️", disabled=(st.session_state.pagina_actual == 1), key="prev_bottom", width="stretch"):
                 st.session_state.pagina_actual -= 1
                 st.rerun()
 
@@ -470,14 +500,14 @@ def main():
                     key=f"pagina_{num_pagina}_bottom",
                     type=tipo_boton,
                     disabled=es_actual,
-                    use_container_width=True
+                    width="stretch"
                 ):
                     st.session_state.pagina_actual = num_pagina
                     st.rerun()
 
         # Botón Siguiente
         with cols_bottom[-1]:
-            if st.button("➡️➡️", disabled=(st.session_state.pagina_actual == total_paginas), key="next_bottom", use_container_width=True):
+            if st.button("➡️➡️", disabled=(st.session_state.pagina_actual == total_paginas), key="next_bottom", width="stretch"):
                 st.session_state.pagina_actual += 1
                 st.rerun()
 
